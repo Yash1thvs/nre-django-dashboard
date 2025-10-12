@@ -1,43 +1,111 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Testing</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    <div class="container mt-5">
-        <h2 class="text-center mb-4">Network Device Status Dashboard</h2>
-        <table class="table table-bordered table-striped">
-          <thead class="table-dark">
-            <tr>
-              <th>ID</th>
-              <th>Device Name</th>
-              <th>IP Address</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-          {% for device in devices %}
-            <tr>
-                <td>{{device.id}}</td>
-                <td>{{device.name}}</td>
-                <td>{{device.ip}}</td>
-                <td>
-                    {% if device.status == "Up" %}
-                         <span class="badge bg-success">Up</span>
-                    {% else %}
-                        <span class="badge bg-danger">Down</span>
-                    {% endif %}
-                </td>
-            </tr>
-          {% empty %}
-          <tr>
-            <td colspan="4" class="text-center text-muted">No device data available</td>
-          </tr>
-          {% endfor %}
-          </tbody>
-        </table>
-    </div>
-</body>
-</html>
+{% extends 'base.html' %}
+
+{% block content %}
+    {% include 'dashboard/includes/dashboard_header.html' %}
+
+        <div class="row">
+            <div class="col-6 col-md-8">
+                {% include 'dashboard/includes/canvas_content.html' %}
+            </div>
+            <div class="col-6 col-md-4">
+                {% include 'dashboard/includes/cards.html' %}
+            </div>
+        </div>
+
+    {% include 'dashboard/includes/device_info_table.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const ctxLine = document.getElementById("lineChart");
+  if (!ctxLine) {
+    console.error("Line chart canvas not found!");
+    return;
+  }
+
+  // Mock data (replace later with backend data)
+  const days = {{ days|safe }};
+  const upCounts = {{ up_counts|safe }};
+  const downCounts = {{ down_counts|safe }};
+
+  const dataLine = {
+    labels: days,
+    datasets: [
+      {
+        label: "Devices Up",
+        data: upCounts,
+        borderColor: "rgb(25, 135, 84)", // Bootstrap green
+        backgroundColor: "rgba(25, 135, 84, 0.2)",
+        fill: true,
+        tension: 0.3, // smooth curve
+        pointRadius: 5,
+        pointHoverRadius: 6
+      },
+      {
+        label: "Devices Down",
+        data: downCounts,
+        borderColor: "rgb(220, 53, 69)", // Bootstrap red
+        backgroundColor: "rgba(220, 53, 69, 0.2)",
+        fill: true,
+        tension: 0.3,
+        pointRadius: 5,
+        pointHoverRadius: 6
+      }
+    ]
+  };
+
+  const configLine = {
+    type: "line",
+    data: dataLine,
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: "index",
+        intersect: false,
+      },
+      stacked: false,
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: { font: { size: 13 } }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return `${context.dataset.label}: ${context.parsed.y}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: {
+            display: true,
+            text: "Day of the Week"
+          },
+          ticks: { font: { size: 12 } }
+        },
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: "Device Count"
+          },
+          ticks: {
+            stepSize: 5,
+            font: { size: 12 }
+          },
+          grid: { color: "rgba(0, 0, 0, 0.1)" }
+        }
+      }
+    }
+  };
+
+  new Chart(ctxLine, configLine);
+});
+</script>
+
+
+{% endblock %}
