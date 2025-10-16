@@ -1,4 +1,20 @@
-<h2>Section title</h2>
+
+<div class="d-flex">
+    <h3 class="flex-grow-1">Section title</h3>
+    <form method="get" class="d-flex gap-2 mb-3">
+      <select name="status" class="form-select form-select-sm" style="width: 150px;">
+        <option value="">All Status</option>
+        <option value="Up" {% if request.GET.status == "Up" %}selected{% endif %}>Up</option>
+        <option value="Down" {% if request.GET.status == "Down" %}selected{% endif %}>Down</option>
+      </select>
+
+      <input type="date" name="date" class="form-control form-control-sm" style="width: 180px;"
+             value="{{ request.GET.date }}">
+
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="/" class="btn btn-secondary btn-sm">Reset</a>
+    </form>
+</div>
 <div class="table-responsive small">
     <table class="table table-hover align-middle">
         <thead>
